@@ -448,9 +448,19 @@ function fileStem() {
   return (slug || "qrcode").slice(0, 40);
 }
 
+function dropPngCache() {
+  // The library builds its PNG canvas once and then keeps returning it.
+  // The SVG on the page is replaced on every change, so the canvas has to be too.
+  if (!qr) return;
+  qr._domCanvas = null;
+  qr._nodeCanvas = null;
+  qr._canvasDrawingPromise = null;
+}
+
 async function save(extension) {
   if (!qr || pngBtn.disabled) return;
   try {
+    if (extension === "png") dropPngCache();
     await qr.download({ name: fileStem(), extension });
   } catch (err) {
     setStatus("Couldn’t build the file.", "error");
@@ -462,6 +472,7 @@ function primePng() {
   const generation = ++pngGeneration;
   if (!qr) return;
   copyBtn.disabled = true;
+  dropPngCache();
   qr.getRawData("png").then((blob) => {
     if (generation !== pngGeneration || !blob) return;
     const img = new Image();

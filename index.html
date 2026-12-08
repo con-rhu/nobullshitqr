@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoBullshitQR</title>
+  <script>
+    try {
+      if (localStorage.getItem("nobs-qr-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c1915'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%23f6f3ec'/%3E%3Crect x='3' y='3' width='3' height='3' fill='%231c1915'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%23f6f3ec'/%3E%3Crect x='10' y='3' width='3' height='3' fill='%231c1915'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23f6f3ec'/%3E%3Crect x='3' y='10' width='3' height='3' fill='%231c1915'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%23f6f3ec'/%3E%3Crect x='13' y='13' width='1.4' height='1.4' fill='%23f6f3ec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>NoBullshitQR</h1>
+      <button type="button" id="theme" class="theme" aria-pressed="false">Dark mode</button>
+    </header>
+
+    <div class="layout">
+      <form id="controls" class="panel" autocomplete="off">
+        <label class="payload-label" for="payload">Text or link</label>
+        <textarea id="payload" rows="4" spellcheck="false" autocapitalize="off" placeholder="https://… or any text" autofocus></textarea>
+
+        <div class="meta">
+          <p id="count" class="count">0 characters</p>
+          <label class="ecc-label">
+            <span>Error correction</span>
+            <select id="ecc">
+              <option value="L">Low</option>
+              <option value="M">Medium</option>
+              <option value="Q" selected>Quartile</option>
+              <option value="H">High</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="presets" role="group" aria-label="Looks">
+          <button type="button" class="preset is-on" data-preset="classic" aria-pressed="true">Classic</button>
+          <button type="button" class="preset" data-preset="rounded">Rounded</button>
+          <button type="button" class="preset" data-preset="dots">Dots</button>
+          <button type="button" class="preset" data-preset="copper">Copper</button>
+          <button type="button" class="preset" data-preset="night">Night</button>
+        </div>
+
+        <fieldset>
+          <legend>Modules</legend>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="dots" value="square" checked>
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/></svg>Square</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="dots" value="rounded">
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3"/></svg>Rounded</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="dots" value="extra-rounded">
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="6"/></svg>Extra round</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="dots" value="dots">
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>Dots</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="dots" value="classy">
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2h12v7.2A4.8 4.8 0 0 1 9.2 14H2V2z"/></svg>Classy</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="dots" value="classy-rounded">
+              <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 2H14v7.2A4.8 4.8 0 0 1 9.2 14H4.5A2.5 2.5 0 0 1 2 11.5V4.5A2.5 2.5 0 0 1 4.5 2z"/></svg>Classy round</span>
+            </label>
+          </div>
+
+          <label class="slider">
+            <span class="name">Plate corners</span>
+            <span class="out" id="plate-out">0</span>
+            <input id="plate" type="range" min="0" max="100" value="0">
+          </label>
+
+          <label class="slider">
+            <span class="name">Quiet zone</span>
+            <span class="out" id="quiet-out">64</span>
+            <input id="quiet" type="range" min="0" max="200" value="64">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Color</legend>
+          <div class="color-row">
+            <label class="color-field">
+              <span>Ink</span>
+              <input id="ink" type="color" value="#000000">
+              <input id="ink-hex" type="text" value="#000000" maxlength="7" spellcheck="false" aria-label="Ink hex">
+            </label>
+            <label class="color-field" id="paper-field">
+              <span>Paper</span>
+              <input id="paper" type="color" value="#ffffff">
+              <input id="paper-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Paper hex">
+            </label>
+          </div>
+
+          <label class="check">
+            <input id="transparent" type="checkbox" checked>
+            <span>Transparent background</span>
+          </label>
+          <label class="check">
+            <input id="gradient" type="checkbox">
+            <span>Ink gradient</span>
+          </label>
+
+          <div id="gradient-fields" hidden>
+            <label class="color-field single">
+              <span>Second ink</span>
+              <input id="ink2" type="color" value="#9c3d22">
+              <input id="ink2-hex" type="text" value="#9C3D22" maxlength="7" spellcheck="false" aria-label="Second ink hex">
+            </label>
+            <label class="select-field">
+              <span>Blend</span>
+              <select id="gradient-type">
+                <option value="linear">Linear</option>
+                <option value="radial">Radial</option>
+              </select>
+            </label>
+            <label class="slider" id="angle-field">
+              <span class="name">Angle</span>
+              <span class="out" id="angle-out">40°</span>
+              <input id="angle" type="range" min="0" max="360" value="40">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Corner markers</legend>
+          <div class="pair">
+            <label class="select-field">
+              <span>Frame</span>
+              <select id="corner">
+                <option value="">Same as modules</option>
+                <option value="square" selected>Square</option>
+                <option value="rounded">Rounded</option>
+                <option value="extra-rounded">Extra round</option>
+                <option value="dot">Circle</option>
+                <option value="dots">Dots</option>
+                <option value="classy">Classy</option>
+                <option value="classy-rounded">Classy round</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>Center</span>
+              <select id="pupil">
+                <option value="">Same as modules</option>
+                <option value="square" selected>Square</option>
+                <option value="dot">Circle</option>
+                <option value="rounded">Rounded</option>
+                <option value="extra-rounded">Extra round</option>
+                <option value="dots">Dots</option>
+                <option value="classy">Classy</option>
+                <option value="classy-rounded">Classy round</option>
+              </select>
+            </label>
+          </div>
+          <label class="check">
+            <input id="match-finder" type="checkbox" checked>
+            <span>Use the ink color</span>
+          </label>
+          <label class="color-field single" id="finder-field">
+            <span>Marker color</span>
+            <input id="finder" type="color" value="#000000">
+            <input id="finder-hex" type="text" value="#000000" maxlength="7" spellcheck="false" aria-label="Marker hex">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Logo</legend>
+          <div class="logo-row">
+            <label class="file-btn">
+              <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">
+              <span id="logo-label">Add a logo</span>
+            </label>
+            <button type="button" id="clear-logo" hidden>Remove</button>
+          </div>
+          <div id="logo-tools" hidden>
+            <label class="slider">
+              <span class="name">Size</span>
+              <span class="out" id="logo-size-out">40%</span>
+              <input id="logo-size" type="range" min="15" max="50" value="40">
+            </label>
+            <label class="slider">
+              <span class="name">Padding</span>
+              <span class="out" id="logo-pad-out">4</span>
+              <input id="logo-pad" type="range" min="0" max="16" value="4">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Profiles</legend>
+          <div class="profile-save">
+            <input id="profile-name" type="text" maxlength="32" placeholder="Name" spellcheck="false" autocomplete="off">
+            <button type="button" id="profile-save">Save</button>
+          </div>
+          <div id="profile-list" class="profile-list"></div>
+        </fieldset>
+      </form>
+
+      <section class="stage" aria-label="Preview">
+        <div class="preview is-clear" id="preview">
+          <div id="mount" class="mount"></div>
+          <p id="empty" class="empty"></p>
+        </div>
+        <p id="caption" class="caption"></p>
+        <p id="status" class="status" role="status"></p>
+        <div class="downloads">
+          <button type="button" id="download-png" class="primary" disabled>Download PNG</button>
+          <button type="button" id="download-svg" class="ghost" disabled>Download SVG</button>
+          <button type="button" id="copy-png" class="ghost" disabled>Copy</button>
+        </div>
+      </section>
+    </div>
+    <p class="legal"><a href="impressum.html" rel="nofollow noreferrer">Impressum &amp; Datenschutz</a></p>
+  </div>
+
+  <script src="vendor/qr-code-styling.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

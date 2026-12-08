@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot-news" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot-image" content="noindex, nofollow, noimageindex">
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="slurp" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="duckduckbot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="baiduspider" content="noindex, nofollow, noarchive">
+  <meta name="yandex" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Impressum &amp; Datenschutz</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem("nobs-qr-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <p class="notice-back"><a href="./" rel="noreferrer">NoBullshitQR</a></p>
+      <button type="button" id="theme" class="theme" aria-pressed="false">Dark mode</button>
+    </header>
+    <main class="notice" data-nosnippet>
+      <h1>Impressum &amp; Datenschutz</h1>
+      <canvas id="identity" class="identity" role="img" aria-label="Impressum"></canvas>
+
+      <h2>Datenschutz</h2>
+      <p>Diese Seite setzt keine Cookies. Es werden keine Analyse-, Werbe- oder Social-Media-Dienste eingebunden.</p>
+      <p>Der QR-Code wird vollständig in Ihrem Browser erzeugt. Text, Logo und Farben werden nicht an den Betreiber gesendet.</p>
+      <p>Wenn Sie etwas speichern oder auswählen, bleibt diese Angabe im lokalen Speicher Ihres Browsers (localStorage). Der Zugriff ist erforderlich, um die von Ihnen gewählte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Übermittlung an den Betreiber findet nicht statt. Profile löschen Sie über das Kreuz in der Liste, den übrigen lokalen Speicher in den Einstellungen Ihres Browsers.</p>
+      <p>Liefert ein Hosting-Anbieter diese Dateien aus, kann er die IP-Adresse in eigenen Server-Logfiles verarbeiten. Der Betreiber führt keine eigene Protokollierung und stellt kein Formular bereit.</p>
+      <p>Schreiben Sie den Betreiber per E-Mail an, werden die mitgeteilten Angaben nur zur Bearbeitung der Anfrage verwendet (Art. 6 Abs. 1 lit. f DSGVO) und gelöscht, sobald der Vorgang erledigt ist und keine Aufbewahrungspflicht entgegensteht.</p>
+      <p>Ihnen stehen die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch zu (Art. 15–21 DSGVO). Die Kontaktadresse steht im Impressum. Außerdem haben Sie ein Beschwerderecht bei einer Aufsichtsbehörde (Art. 77 DSGVO).</p>
+      <p>Zuständige Aufsichtsbehörde:<br>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz<br>Hintere Bleiche 34<br>55116 Mainz</p>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var lines = [
+        [67, 111, 110, 110, 111, 114, 32, 82, 104, 117, 100, 101],
+        [72, 97, 115, 101, 108, 115, 116, 114, 46, 32, 53, 57],
+        [54, 55, 54, 53, 57, 32, 75, 97, 105, 115, 101, 114, 115, 108, 97, 117, 116, 101, 114, 110],
+        [113, 114, 64, 99, 111, 110, 110, 111, 114, 114, 104, 117, 46, 100, 101]
+      ].map(function (codes) {
+        return String.fromCharCode.apply(String, codes);
+      });
+
+      function paint() {
+        var canvas = document.getElementById("identity");
+        var ctx = canvas.getContext("2d");
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var font = "17px \"Avenir Next\", \"Segoe UI\", sans-serif";
+        ctx.font = font;
+        var width = 2;
+        for (var i = 0; i < lines.length; i += 1) width = Math.max(width, ctx.measureText(lines[i]).width);
+        width = Math.ceil(width) + 2;
+        var line = 28;
+        var height = 8 + lines.length * line;
+        canvas.width = Math.ceil(width * dpr);
+        canvas.height = Math.ceil(height * dpr);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = font;
+        ctx.fillStyle = getComputedStyle(document.body).color;
+        ctx.textBaseline = "top";
+        for (var n = 0; n < lines.length; n += 1) ctx.fillText(lines[n], 0, 6 + n * line);
+      }
+
+      var key = "nobs-qr-theme";
+      var button = document.getElementById("theme");
+
+      function apply(theme) {
+        var dark = theme === "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (button) button.setAttribute("aria-pressed", dark ? "true" : "false");
+        paint();
+      }
+
+      try {
+        apply(localStorage.getItem(key) === "dark" ? "dark" : "light");
+      } catch (err) {
+        apply("light");
+      }
+
+      if (button) {
+        button.addEventListener("click", function () {
+          var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          try {
+            localStorage.setItem(key, next);
+          } catch (err) {}
+          apply(next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

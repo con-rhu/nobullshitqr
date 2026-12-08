@@ -1,0 +1,5 @@
+<Files "impressum.html">
+  Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+  Header set Referrer-Policy "no-referrer"
+  Header set Cache-Control "private, no-store"
+</Files>

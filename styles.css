@@ -17,8 +17,8 @@
   --field: #fffcf8;
   --panel: rgba(244, 241, 235, 0.96);
   --panel-border: #ddd6cb;
-  --bg: #e0dbd2;
-  --bg-lift: rgba(255, 252, 247, 0.92);
+  --bg: #f5f5f7;
+  --bg-lift: #f5f5f7;
   --on-ink: #f6f3ec;
   --copper: #9c3d22;
   --copper-deep: #7d2e18;
@@ -37,8 +37,8 @@ html[data-theme="dark"] {
   --field: #2a2724;
   --panel: #34312d;
   --panel-border: #4a453f;
-  --bg: #2a2826;
-  --bg-lift: rgba(255, 248, 236, 0.05);
+  --bg: #0a0a08;
+  --bg-lift: #0a0a08;
   --on-ink: #1c1915;
   --stage: #1a1816;
   --stage-text: #ece8e1;
